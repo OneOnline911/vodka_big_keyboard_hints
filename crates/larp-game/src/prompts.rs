@@ -182,30 +182,30 @@ fn key_label(virtual_key: u8) -> Option<&'static str> {
     const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     const DIGITS: &str = "0123456789";
     Some(match virtual_key {
-        0x01 => "LM",
-        0x02 => "RM",
-        0x04 => "MM",
+        0x01 => "LMB",
+        0x02 => "RMB",
+        0x04 => "MMB",
         0x05 => "M4",
         0x06 => "M5",
         VK_BACK => "\u{232B}",
-        VK_TAB => "TB",
+        VK_TAB => "TAB",
         VK_RETURN => "\u{21B5}",
-        0x10 | 0xA0 | 0xA1 => "SH",
-        0x11 | 0xA2 | 0xA3 => "CT",
-        0x12 | 0xA4 | 0xA5 => "AL",
-        0x14 => "CP",
-        VK_ESCAPE => "ES",
+        0x10 | 0xA0 | 0xA1 => "SHF",
+        0x11 | 0xA2 | 0xA3 => "CTL",
+        0x12 | 0xA4 | 0xA5 => "ALT",
+        0x14 => "CAP",
+        VK_ESCAPE => "ESC",
         0x20 => "SP",
-        0x21 => "PU",
-        0x22 => "PD",
-        0x23 => "EN",
-        0x24 => "HM",
+        0x21 => "PGU",
+        0x22 => "PGD",
+        0x23 => "END",
+        0x24 => "HOM",
         VK_LEFT => "\u{2190}",
         VK_UP => "\u{2191}",
         VK_RIGHT => "\u{2192}",
         VK_DOWN => "\u{2193}",
-        0x2D => "IN",
-        0x2E => "DE",
+        0x2D => "INS",
+        0x2E => "DEL",
         0x60..=0x69 => [
             "N0", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9",
         ][usize::from(virtual_key - 0x60)],
@@ -423,7 +423,7 @@ fn right_stick_mouse_labels(controls: &[PadControl]) -> Option<Vec<&'static str>
         [PadControl::RightStickDown] => Some(vec!["M\u{2193}"]),
         [PadControl::RightStickLeft] => Some(vec!["M\u{2190}"]),
         [PadControl::RightStickRight] => Some(vec!["M\u{2192}"]),
-        _ => Some(vec!["MS"]),
+        _ => Some(vec!["MSE"]),
     }
 }
 
@@ -1606,7 +1606,7 @@ mod tests {
         for control in ICONS.iter().flat_map(|(_, controls)| controls.iter()) {
             assert!(key_label(fallback_key(*control)).is_some(), "{control:?}");
         }
-        assert_eq!(key_label(0x1B), Some("ES"));
+        assert_eq!(key_label(0x1B), Some("ESC"));
         assert_eq!(key_label(b'Q'), Some("Q"));
         assert_eq!(key_label(0x70), Some("F1"));
         assert_eq!(key_label(0xFF), None);
@@ -1621,8 +1621,8 @@ mod tests {
             (PadControl::X, vec![0x20]),
             (PadControl::Y, vec![b'5']),
         ];
-        assert_eq!(labels_for(Some(&bound), &[PadControl::A]), Some(vec!["SH"]));
-        assert_eq!(labels_for(Some(&bound), &[PadControl::RightTrigger]), Some(vec!["LM"]));
+        assert_eq!(labels_for(Some(&bound), &[PadControl::A]), Some(vec!["SHF"]));
+        assert_eq!(labels_for(Some(&bound), &[PadControl::RightTrigger]), Some(vec!["LMB"]));
         assert_eq!(labels_for(Some(&bound), &[PadControl::X, PadControl::Y]), Some(vec!["SP", "5"]));
         // Not bound to keyboard keys (the right stick is the mouse): show Mouse key caps
         // instead of leaving the controller (R) stick icon.
@@ -1637,7 +1637,7 @@ mod tests {
                     PadControl::RightStickRight,
                 ]
             ),
-            Some(vec!["MS"])
+            Some(vec!["MSE"])
         );
         // Unbound non-stick control still keeps its gamepad picture.
         assert_eq!(labels_for(Some(&bound), &[PadControl::View]), None);
@@ -1695,7 +1695,7 @@ mod tests {
 
     #[test]
     fn two_keys_of_four_characters_stay_in_one_row() {
-        let contours = label(&["ES", "\u{21B5}"], &squares("Esc\u{21B5}")).unwrap();
+        let contours = label(&["ESC", "\u{21B5}"], &squares("Esc\u{21B5}")).unwrap();
 
         assert_eq!(contours.len(), 4);
         assert!(
