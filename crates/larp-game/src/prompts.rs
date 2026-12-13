@@ -190,7 +190,7 @@ fn key_label(virtual_key: u8) -> Option<&'static str> {
         VK_BACK => "\u{232B}",
         VK_TAB => "TAB",
         VK_RETURN => "\u{21B5}",
-        0x10 | 0xA0 | 0xA1 => "SHF",
+        0x10 | 0xA0 | 0xA1 => "SH",
         0x11 | 0xA2 | 0xA3 => "CTL",
         0x12 | 0xA4 | 0xA5 => "ALT",
         0x14 => "CAP",
@@ -1621,7 +1621,7 @@ mod tests {
             (PadControl::X, vec![0x20]),
             (PadControl::Y, vec![b'5']),
         ];
-        assert_eq!(labels_for(Some(&bound), &[PadControl::A]), Some(vec!["SHF"]));
+        assert_eq!(labels_for(Some(&bound), &[PadControl::A]), Some(vec!["SH"]));
         assert_eq!(labels_for(Some(&bound), &[PadControl::RightTrigger]), Some(vec!["LMB"]));
         assert_eq!(labels_for(Some(&bound), &[PadControl::X, PadControl::Y]), Some(vec!["SP", "5"]));
         // Not bound to keyboard keys (the right stick is the mouse): show Mouse key caps
