@@ -1,0 +1,57 @@
+name: Build VODKA 0.7.0 - compact keyboard hints
+
+on:
+  push:
+    branches: [v0.7.0-custom]
+    paths:
+      - 'crates/larp-game/src/prompts.rs'
+      - '.github/workflows/build-keyboard-hints.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout stable-based custom branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify stable v0.7.0 ancestry
+        run: |
+          git merge-base --is-ancestor ad61e45734ef790fe2de3f16e425eb566e48fc2d HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Branch does not descend from v0.7.0' }
+
+      - name: Locate DirectX Shader Compiler
+        run: |
+          $kit = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $found = Get-ChildItem $kit -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName 'x64\dxc.exe' } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+          if (-not $found) { $found = (Get-Command dxc.exe -ErrorAction SilentlyContinue).Source }
+          if (-not $found) { throw 'DXC is missing on runner' }
+          "DXC=$found" >> $env:GITHUB_ENV
+
+      - name: Compile Windows executable
+        env:
+          RUSTFLAGS: -C target-cpu=x86-64-v3
+        run: |
+          cargo build --release --locked -p larp --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Cargo build failed' }
+
+      - name: Upload vodka.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: vodka-v0.7.0-keyboard-hints
+          path: target/x86_64-pc-windows-msvc/release/vodka.exe
+          if-no-files-found: error
+          retention-days: 30
